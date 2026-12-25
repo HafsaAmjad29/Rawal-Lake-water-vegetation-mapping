@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Rawal Lake | Water & Vegetation Mapping</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Google Fonts -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div class="brand">
+            <div class="brand-icon">🌿</div>
+
+            <div>
+                <h1>Rawal Lake</h1>
+                <p>Water Bodies & Surrounding Vegetation Mapping</p>
+            </div>
+        </div>
+
+        <div class="header-info">
+            <span>Sentinel-2</span>
+            <span>Sep – Nov 2026</span>
+        </div>
+
+    </header>
+
+
+    <!-- MAIN APPLICATION -->
+
+    <main class="app-container">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <!-- STUDY AREA INFORMATION -->
+
+            <section class="sidebar-section">
+
+                <h2>Study Area Overview</h2>
+
+                <p class="description">
+                    An interactive spatial analysis of Rawal Lake
+                    and surrounding vegetation in Islamabad,
+                    Pakistan, using Sentinel-2 imagery and
+                    Google Earth Engine.
+                </p>
+
+            </section>
+
+
+            <!-- STATISTICAL DASHBOARD -->
+
+            <section class="sidebar-section">
+
+                <h2>Area Statistics</h2>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <span>Study Area</span>
+                        <h3 id="studyArea">—</h3>
+                        <small>km²</small>
+                    </div>
+
+                    <div class="stat-card water-card">
+                        <span>Water Bodies</span>
+                        <h3 id="waterArea">—</h3>
+                        <small>km²</small>
+                    </div>
+
+                    <div class="stat-card vegetation-card">
+                        <span>Total Vegetation</span>
+                        <h3 id="vegetationArea">—</h3>
+                        <small>km²</small>
+                    </div>
+
+                    <div class="stat-card land-card">
+                        <span>Non-vegetated Land</span>
+                        <h3 id="landArea">—</h3>
+                        <small>km²</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- BASEMAP CONTROLS -->
+
+            <section class="sidebar-section">
+
+                <h2>Basemaps</h2>
+
+                <select id="basemapSelect">
+                    <option value="satellite">Satellite Imagery</option>
+                    <option value="streets">OpenStreetMap</option>
+                    <option value="terrain">Topographic Map</option>
+                </select>
+
+            </section>
+
+
+            <!-- LAYER CONTROLS -->
+
+            <section class="sidebar-section">
+
+                <h2>Map Layers</h2>
+
+                <div class="layer-list">
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="boundaryLayer" checked>
+                        Study Area Boundary
+                    </label>
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="trueColorLayer">
+                        True-Color Imagery
+                    </label>
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="ndviLayer">
+                        NDVI
+                    </label>
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="ndwiLayer">
+                        NDWI
+                    </label>
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="waterLayer" checked>
+                        Water Bodies
+                    </label>
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="vegetationLayer" checked>
+                        Vegetation Classification
+                    </label>
+
+                </div>
+
+            </section>
+
+
+            <!-- OPACITY CONTROL -->
+
+            <section class="sidebar-section">
+
+                <h2>Layer Opacity</h2>
+
+                <div class="opacity-control">
+
+                    <input type="range"
+                        id="opacitySlider"
+                        min="0"
+                        max="100"
+                        value="85">
+
+                    <span id="opacityValue">85%</span>
+
+                </div>
+
+            </section>
+
+
+            <!-- STATISTICAL CHARTS -->
+
+            <section class="sidebar-section">
+
+                <h2>Area Distribution</h2>
+
+                <div class="chart-container">
+                    <canvas id="areaChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="pieChart"></canvas>
+                </div>
+
+            </section>
+
+
+            <!-- DATA INFORMATION -->
+
+            <section class="sidebar-section">
+
+                <h2>Data Information</h2>
+
+                <div class="metadata">
+
+                    <p><strong>Satellite:</strong> Sentinel-2</p>
+
+                    <p><strong>Dataset:</strong> Harmonized Surface Reflectance</p>
+
+                    <p><strong>Analysis Resolution:</strong> 10 m</p>
+
+                    <p><strong>Indices:</strong> NDVI and NDWI</p>
+
+                    <p><strong>Processing:</strong> Google Earth Engine</p>
+
+                    <p><strong>Study Period:</strong> September – November 2026</p>
+
+                </div>
+
+                <a class="download-btn"
+                    href="data/Rawal_Lake_Area_Statistics.csv"
+                    download>
+
+                    Download Area Statistics
+
+                </a>
+
+            </section>
+
+        </aside>
+
+
+        <!-- MAP SECTION -->
+
+        <section class="map-container">
+
+            <div id="map"></div>
+
+
+            <!-- MAP NAVIGATION TOOLS -->
+
+            <div class="map-tools">
+
+                <button id="resetView" title="Reset Map View">
+                    Reset View
+                </button>
+
+                <button id="fullscreenBtn" title="Fullscreen Map">
+                    Fullscreen
+                </button>
+
+                <button id="toggleSidebar" title="Toggle Sidebar">
+                    Sidebar
+                </button>
+
+            </div>
+
+
+            <!-- MAP LEGEND -->
+
+            <div class="map-legend" id="legend">
+
+                <h3>Map Legend</h3>
+
+                <div id="legendContent">
+
+                    <div class="legend-item">
+                        <span class="legend-color"
+                            style="background: #0000ff"></span>
+                        Water Bodies
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color"
+                            style="background: #006400"></span>
+                        Dense Vegetation
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color"
+                            style="background: #90ee90"></span>
+                        Moderate Vegetation
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color"
+                            style="background: #ffff00"></span>
+                        Sparse Vegetation
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color"
+                            style="background: #a52a2a"></span>
+                        Non-vegetated Land
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- COORDINATES DISPLAY -->
+
+            <div class="coordinates" id="coordinates">
+                Latitude: — | Longitude: —
+            </div>
+
+
+            <!-- LOADING INDICATOR -->
+
+            <div class="loading-overlay" id="loading">
+
+                <div class="spinner"></div>
+
+                <p>Loading spatial data...</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <span>Web GIS Applications | MET418</span>
+
+        <span>Hafsa Amjad</span>
+
+        <span>GEE & Leaflet Web GIS</span>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT LIBRARIES -->
+
+    <!-- Leaflet -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- GeoRaster -->
+    <script src="https://unpkg.com/georaster"></script>
+
+    <!-- GeoRaster Layer for Leaflet -->
+    <script src="https://unpkg.com/georaster-layer-for-leaflet"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script src="app.js"></script>
+
+</body>
+
+</html>
